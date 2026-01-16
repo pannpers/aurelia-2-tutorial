@@ -1,1 +1,35 @@
-<div class="message">${message}</div>
+<div class="app">
+  <h1>My Task Manager</h1>
+
+  <!-- Add new task from -->
+  <div class="add-task">
+    <input value.bind="newTaskText" placeholder="Enter a new task..." keydown.trigger="addTaskOnEnter($event)">
+    <button click.trigger="addTask()">Add Task</button>
+  </div>
+
+  <!-- Task counter -->
+  <p class="task-count">
+    ${tasks.length} task${tasks.length === 1 ? '' : 's'} total
+  </p>
+
+  <!-- Task list -->
+  <ul class="task-list">
+    <li repeat.for="task of tasks" class="task-item">
+      <label class="task-label">
+        <input type="checkbox" checked.bind="task.completed" change.trigger="updateTaskCount()">
+        <span class="${task.completed ? 'completed' : ''}">${task.text}</span>
+      </label>
+      <button class="remove-btn" click.trigger="removeTask(task)">x</button>
+    </li>
+  </ul>
+
+  <!-- Empty state -->
+  <p class="empty-state" if.bind="tasks.length === 0">
+    No tasks yet. Add one above!
+  </p>
+
+  <!-- Completed tasks counter -->
+  <p class="completed-count" if.bind="completedTasksCount > 0">
+    ✅️ ${completedTaskCount} completed
+  </p>
+</div>
