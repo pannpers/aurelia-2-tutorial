@@ -1,1 +1,61 @@
-<div class="message">${message}</div>
+<import from="./todo-form"></import>
+<import from="./todo-item"></import>
+
+<div class="app">
+  <header class="app-header">
+    <h1>📝 Aurelia Todo App</h1>
+    <div class="stats">
+      <span class="stat">Total: ${totalTodos}</span>
+      <span class="stat">Active: ${activeTodos}</span>
+      <span class="stat">Completed: ${completedTodos}</span>
+    </div>
+  </header>
+
+  <main class="app-main">
+    <div class="sidebar">
+      <todo-form on-submit.bind="(data) => addTodo(data)"></todo-form>
+    </div>
+
+    <div class="content">
+      <!-- Filters -->
+      <div class="filters">
+        <div class="filter-group">
+          <label>Category:</label>
+          <select value.bind="filterCategory">
+            <option value="all">All Categories</option>
+            <option value.bind="cat" repeat.for="cat of categories">
+              ${cat === 'all' ? 'All' : cat}
+            </option>
+          </select>
+        </div>
+
+        <div class="filter-group">
+          <label>Status:</label>
+          <select value.bind="filterCompleted">
+            <option value="all">All</option>
+            <option value="active">Active</option>
+            <option value="completed">Completed</option>
+          </select>
+        </div>
+
+        <button if.bind="completedTodos > 0" click.trigger="clearCompleted()" class="clear-btn">
+          Clear Completed
+        </button>
+      </div>
+
+      <!-- Todo List -->
+      <div class="todo-list">
+        <div if.bind="filteredTodos.length === 0" class="empty-state">
+          <p>No todos found!</p>
+          <small if.bind="filterCategory !== 'all' || filterCompleted !== 'all'">
+            Try changing your filters
+          </small>
+        </div>
+
+        <todo-item repeat.for="todo of filteredTodos; key: id" todo.bind="todo"
+          on-delete.bind="(todo) => deleteTodo(todo)">
+        </todo-item>
+      </div>
+    </div>
+  </main>
+</div>

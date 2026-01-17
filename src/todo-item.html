@@ -1,0 +1,26 @@
+<div class="todo-item ${todo.completed ? 'completed' : ''}">
+  <div class="todo-content">
+    <label class="todo-checkbox">
+      <!-- <input type="checkbox" checked.bind="todo.completed" change.trigger="handleToggle()" /> -->
+      <input type="checkbox" checked.bind="todo.completed" />
+      <span class="checkmark"></span>
+    </label>
+
+    <div class="todo-details">
+      <h3 class="todo-title">${todo.title}</h3>
+      <p if.bind="todo.description" class="todo-description">
+        ${todo.description}
+      </p>
+      <div class="todo-meta">
+        <span class="todo-category" style="background-color: ${categoryColor}">
+          ${categoryLabels[todo.category]}
+        </span>
+        <span class="todo-date">${formattedDate}</span>
+      </div>
+    </div>
+  </div>
+
+  <button class="delete-btn" click.trigger="handleDelete()" title="Delete todo">
+    ×
+  </button>
+</div>
