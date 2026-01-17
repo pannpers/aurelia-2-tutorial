@@ -10,7 +10,7 @@ describe('my-app', () => {
       [MyApp],
     ).started;
 
-    assertText('Hello World!', { compact: true });
+    assertText('h1', '📝 Aurelia Todo App');
   });
 
 });

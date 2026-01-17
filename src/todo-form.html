@@ -1,0 +1,28 @@
+<div class="todo-form">
+  <h2>Add New Todo</h2>
+  <form submit.trigger="handleSubmit()">
+    <div class="form-group">
+      <label for="title">Title *</label>
+      <input type="text" id="title" value.bind="formData.title" required placeholder="Enter todo title" required />
+    </div>
+
+    <div class="form-group">
+      <label for="description">Description</label>
+      <textarea id="description" value.bind="formData.description" placeholder="Optional description"
+        rows="3"></textarea>
+    </div>
+
+    <div class="form-group">
+      <label for="category">Category</label>
+      <select id="category" value.bind="formData.category">
+        <option repeat.for="cat of categories" value.bind="cat">
+          ${categoryLabels[cat]}
+        </option>
+      </select>
+    </div>
+
+    <button type="submit" disabled.bind="!isValid">
+      Add Todo
+    </button>
+  </form>
+</div>

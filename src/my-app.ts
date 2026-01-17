@@ -1,48 +1,94 @@
-interface Task {
-  id: number
-  text: string
-  completed: boolean
-}
+import { resolve } from 'aurelia';
+import { IStorageService } from './storage-service';
+import { CATEGORIES, Category, Todo } from './models';
 
 export class MyApp {
-  newTaskText = ''
-  tasks: Task[] = [
-    { id: 1, text: 'Learn Aurelia basics', completed: false },
-    { id: 2, text: 'Build a task app', completed: false },
-    { id: 3, text: 'Celebrate!', completed: false },
-  ]
-  private nextId = 4
+  private readonly storage = resolve(IStorageService)
 
-  get completedTaskCount(): number {
-    return this.tasks.filter(task => task.completed).length
+  todos: Todo[] = []
+  filterCategory: Category | 'all' = 'all'
+  filterCompleted: 'all' | 'active' | 'completed' = 'all'
+
+  constructor () {
+    this.loadTodos()
   }
 
-  addTask(): void {
-    if (this.newTaskText.trim()) {
-      this.tasks.push({
-        id: this.nextId++,
-        text: this.newTaskText.trim(),
-        completed: false,
-      })
+  // Computed property for filtered todos
+  get filteredTodos(): Todo[] {
+    let filtered = this.todos
 
-      this.newTaskText = ''
+    // Filter by category
+    if (this.filterCategory !== 'all') {
+      filtered = filtered.filter(todo => todo.category === this.filterCategory)
+    }
+
+    // Filter by completion status
+    if (this.filterCompleted === 'active') {
+      filtered = filtered.filter(todo => !todo.completed)
+    } else if (this.filterCompleted === 'completed') {
+      filtered = filtered.filter(todo => todo.completed)
+    }
+
+    return filtered
+  }
+
+  // Statistics computed properties
+  get totalTodos(): number {
+    return this.todos.length
+  }
+
+  get activeTodos(): number {
+    return this.todos.filter(todo => !todo.completed).length
+  }
+
+  get completedTodos(): number {
+    return this.todos.filter(todo => todo.completed).length
+  }
+
+  get categories(): (Category | 'all')[] {
+    return ['all', ...CATEGORIES]
+  }
+
+  // Todo operations
+  addTodo(todo: Omit<Todo, 'id' | 'createdAt'>): void {
+    const newTodo: Todo = {
+      ...todo,
+      id: crypto.randomUUID(),
+      createdAt: new Date(),
+    }
+
+    this.todos.push(newTodo)
+    this.saveTodos()
+  }
+
+  // toggleTodo(todo: Todo): void {
+  //   todo.completed = !todo.completed
+  //   this.saveTodos()
+  // }
+
+  deleteTodo(todo: Todo): void {
+    const index = this.todos.indexOf(todo)
+    if (index > -1) {
+      this.todos.splice(index, 1)
+      this.saveTodos()
     }
   }
 
-  addTaskOnEnter(event: KeyboardEvent): void {
-    if (event.key === 'Enter') {
-      this.addTask()
-    }
+  clearCompleted(): void {
+    this.todos = this.todos.filter(todo => !todo.completed)
+    this.saveTodos()
   }
 
-  removeTask(taskToRemove: Task): void {
-    this.tasks = this.tasks.filter(task => task !== taskToRemove)
+  // Persistence
+  private saveTodos(): void {
+    this.storage.saveTodos(this.todos)
   }
 
-  updateTaskCount(): void {
-    // This method triggers reactivity update for computed properties
-    // In most cases, Aurelia handles this automatically
+  private loadTodos(): void {
+    const loaded = this.storage.loadTodos()
+    this.todos = loaded.map(todo => ({
+      ...todo,
+      createdAt: new Date(todo.createdAt),
+    }))
   }
-
-
 }
